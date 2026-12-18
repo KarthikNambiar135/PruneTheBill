@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
   ArrowRight,
   Copy,
@@ -12,7 +12,6 @@ import { getModelsByProvider } from "@/data/models";
 import { calculateAudit } from "@/lib/cost-engine";
 import {
   createBlankWorkloadLine,
-  formatUsd,
   SAMPLE_WORKLOAD_LINES,
 } from "@/lib/format";
 import {
@@ -26,6 +25,7 @@ import {
 } from "@/lib/schemas";
 import type { AuditSummary, ProviderId, WorkloadLine } from "@/lib/types";
 import { PlainEnglishIntake } from "@/components/PlainEnglishIntake";
+import { ResultsDashboard } from "@/components/ResultsDashboard";
 
 const STORAGE_KEY = "prunethebill:workload:v1";
 const STORAGE_EVENT = "prunethebill:storage";
@@ -103,6 +103,7 @@ export function WorkloadBuilder() {
   const [needsRecalc, setNeedsRecalc] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [pendingReview, setPendingReview] = useState(false);
+  const resultsSectionRef = useRef<HTMLDivElement | null>(null);
 
   function updateLine(
     lineId: string,
@@ -194,6 +195,12 @@ export function WorkloadBuilder() {
     setNeedsRecalc(false);
     setPendingReview(false);
     setFormError(null);
+    window.requestAnimationFrame(() => {
+      resultsSectionRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    });
   }
 
   return (
@@ -212,7 +219,7 @@ export function WorkloadBuilder() {
             >
               Workload lines ({lines.length})
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-600">
               {hydrated
                 ? "Automatically saved in your browser across reloads."
                 : "Loading saved workload..."}
@@ -556,7 +563,7 @@ export function WorkloadBuilder() {
                       }
                       className="mt-2.5 w-full accent-teal-700"
                     />
-                    <p className="mt-0.5 text-[11px] text-slate-500">
+                    <p className="mt-0.5 text-[11px] text-slate-600">
                       Share of input tokens that are shared system prompt / context.
                     </p>
                   </div>
@@ -590,7 +597,7 @@ export function WorkloadBuilder() {
                       }
                       className="mt-2.5 w-full accent-teal-700"
                     />
-                    <p className="mt-0.5 text-[11px] text-slate-500">
+                    <p className="mt-0.5 text-[11px] text-slate-600">
                       Share eligible for async 24h Batch or Off-Peak scheduling.
                     </p>
                   </div>
@@ -607,7 +614,7 @@ export function WorkloadBuilder() {
         )}
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-600">
             Deterministic math only. No AI runs when calculating your bill.
           </p>
           <button
@@ -622,88 +629,13 @@ export function WorkloadBuilder() {
       </section>
 
       {audit && (
-        <section
-          aria-labelledby="audit-preview-heading"
-          className="space-y-4 rounded-xl border border-teal-200 bg-white p-5 shadow-xs sm:p-6"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2
-              id="audit-preview-heading"
-              className="text-lg font-bold text-slate-900"
-            >
-              Cost Audit Summary
-            </h2>
-            {needsRecalc && (
-              <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-900">
-                Inputs edited — click Recalculate
-              </span>
-            )}
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-3">
-            <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
-              <p className="text-xs font-medium text-slate-500">
-                Current Monthly Spend
-              </p>
-              <p className="mt-1 text-2xl font-bold text-slate-900 tabular-nums">
-                {formatUsd(audit.currentMonthlySpend)}
-              </p>
-            </div>
-            <div className="rounded-lg border border-teal-200 bg-teal-50 p-4">
-              <p className="text-xs font-medium text-teal-800">
-                Optimised Monthly Spend
-              </p>
-              <p className="mt-1 text-2xl font-bold text-teal-900 tabular-nums">
-                {formatUsd(audit.selfServeOptimizedMonthlySpend)}
-              </p>
-              <p className="mt-0.5 text-xs text-teal-800 tabular-nums">
-                {formatUsd(audit.finalMonthlySpendWithMeterline)} with Meterline
-                (-20%)
-              </p>
-            </div>
-            <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-4">
-              <p className="text-xs font-medium text-emerald-800">
-                Annual Savings
-              </p>
-              <p className="mt-1 text-2xl font-bold text-emerald-900 tabular-nums">
-                {formatUsd(audit.totalAnnualSavings)}/yr
-              </p>
-              <p className="mt-0.5 text-xs text-emerald-800 tabular-nums">
-                {Math.round(audit.percentSavedTotal)}% lower bill
-              </p>
-            </div>
-          </div>
-
-          <p className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-800">
-            {audit.bucketMessage}
-          </p>
-
-          <div className="space-y-2.5">
-            {audit.lineResults.map((r) => (
-              <div
-                key={r.lineId}
-                className="rounded-lg border border-slate-200 p-3.5"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-sm font-semibold text-slate-900">
-                    {r.lineName}: {r.currentModelName} (
-                    {formatUsd(r.currentMonthlyCost)}/mo) →{" "}
-                    <span className="text-teal-800">
-                      {r.recommendedModelName}
-                    </span>{" "}
-                    ({formatUsd(r.selfServeOptimizedCost)}/mo)
-                  </p>
-                  <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-900 tabular-nums">
-                    Saves {formatUsd(r.totalMonthlySavingsWithMeterline)}/mo
-                  </span>
-                </div>
-                <p className="mt-1 text-xs text-slate-600">
-                  {r.oneSentenceReason}
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
+        <div ref={resultsSectionRef} className="scroll-mt-6">
+          <ResultsDashboard
+            audit={audit}
+            lines={lines}
+            needsRecalc={needsRecalc}
+          />
+        </div>
       )}
     </div>
   );

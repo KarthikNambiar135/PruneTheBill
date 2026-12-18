@@ -20,7 +20,7 @@ export default function HomePage() {
 
       <WorkloadBuilder />
 
-      <footer className="mt-10 border-t border-slate-200 pt-6 text-xs text-slate-500">
+      <footer className="mt-10 border-t border-slate-200 pt-6 text-xs text-slate-600">
         No signup required. Pricing verified 2026-12-16 across OpenAI,
         Anthropic, Google Gemini, Mistral, DeepSeek, Together AI, and Groq.
       </footer>

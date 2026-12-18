@@ -107,7 +107,7 @@ export function PlainEnglishIntake({ onExtracted }: PlainEnglishIntakeProps) {
       </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <span className="text-xs font-medium text-slate-500">Try example:</span>
+        <span className="text-xs font-medium text-slate-600">Try example:</span>
         {EXAMPLE_DESCRIPTIONS.map((ex) => (
           <button
             key={ex.label}
@@ -140,7 +140,7 @@ export function PlainEnglishIntake({ onExtracted }: PlainEnglishIntakeProps) {
             className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
           />
           <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs text-slate-500 tabular-nums">
+            <span className="text-xs text-slate-600 tabular-nums">
               {description.length} / {MAX_INTAKE_DESCRIPTION_CHARS} chars
             </span>
             <button
