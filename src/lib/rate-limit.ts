@@ -1,7 +1,9 @@
+import { getSupabaseAdmin } from "@/lib/supabase-admin";
+
 /**
  * Abuse protection: per-IP sliding-window rate limiter + hard daily LLM budget cap (< $5/day).
- * Backed in-memory for local/dev and designed with an async interface so Phase 4
- * can persist counters in Supabase Postgres across serverless instances.
+ * Uses atomic Supabase Postgres RPCs when configured across serverless instances,
+ * with deterministic in-memory fallback for local dev/offline unit tests.
  */
 
 export interface RateLimitDecision {
@@ -157,4 +159,97 @@ export function resetGuardrailsForTesting(): void {
     requestsCount: 0,
     spentUsd: 0,
   };
+}
+
+export async function checkRateLimitPersistent(
+  bucketKey: string,
+  maxRequests: number,
+  windowMs: number,
+): Promise<RateLimitDecision> {
+  const supabase = getSupabaseAdmin();
+  if (!supabase) {
+    return checkRateLimit(bucketKey, maxRequests, windowMs);
+  }
+
+  const windowSeconds = Math.max(1, Math.round(windowMs / 1000));
+  const { data, error } = await supabase.rpc("consume_rate_limit", {
+    p_bucket_key: bucketKey,
+    p_max_requests: maxRequests,
+    p_window_seconds: windowSeconds,
+  });
+
+  if (error || !data || typeof data !== "object") {
+    // Fail safely to in-memory limiter if DB RPC encounters a transient issue
+    return checkRateLimit(bucketKey, maxRequests, windowMs);
+  }
+
+  const row = data as {
+    allowed?: boolean;
+    remaining?: number;
+    retry_after_seconds?: number;
+  };
+  return {
+    allowed: Boolean(row.allowed),
+    remaining: typeof row.remaining === "number" ? row.remaining : 0,
+    retryAfterSeconds:
+      typeof row.retry_after_seconds === "number" ? row.retry_after_seconds : 0,
+  };
+}
+
+export async function reserveIntakeDailyBudgetPersistent(): Promise<SpendGuardDecision> {
+  const supabase = getSupabaseAdmin();
+  if (!supabase) {
+    return reserveIntakeDailyBudget();
+  }
+
+  const budgetUsd = getConfiguredDailyBudgetUsd();
+  const maxReqs = getConfiguredMaxDailyRequests();
+
+  const { data, error } = await supabase.rpc("reserve_daily_llm_budget", {
+    p_budget_usd: budgetUsd,
+    p_max_requests: maxReqs,
+    p_reserve_usd: RESERVED_REQUEST_ESTIMATE_USD,
+  });
+
+  if (error || !data || typeof data !== "object") {
+    return reserveIntakeDailyBudget();
+  }
+
+  const row = data as {
+    allowed?: boolean;
+    estimated_spend_usd?: number;
+    daily_budget_usd?: number;
+    requests_today?: number;
+    max_requests_per_day?: number;
+    reason?: string;
+  };
+
+  return {
+    allowed: Boolean(row.allowed),
+    estimatedSpendUsd: Number(row.estimated_spend_usd ?? 0),
+    dailyBudgetUsd: Number(row.daily_budget_usd ?? budgetUsd),
+    requestsToday: Number(row.requests_today ?? 0),
+    maxRequestsPerDay: Number(row.max_requests_per_day ?? maxReqs),
+    reason: row.reason,
+  };
+}
+
+export async function reconcileIntakeTokenUsagePersistent(
+  promptTokens: number,
+  completionTokens: number,
+): Promise<void> {
+  const supabase = getSupabaseAdmin();
+  if (!supabase) {
+    reconcileIntakeTokenUsage(promptTokens, completionTokens);
+    return;
+  }
+
+  const actualCost =
+    (Math.max(0, promptTokens) / 1_000_000) * CONSERVATIVE_INTAKE_INPUT_USD_PER_1M +
+    (Math.max(0, completionTokens) / 1_000_000) * CONSERVATIVE_INTAKE_OUTPUT_USD_PER_1M;
+
+  await supabase.rpc("reconcile_daily_llm_spend", {
+    p_reserve_usd: RESERVED_REQUEST_ESTIMATE_USD,
+    p_actual_usd: actualCost,
+  });
 }

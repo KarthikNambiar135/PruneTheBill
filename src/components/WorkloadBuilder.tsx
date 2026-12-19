@@ -24,6 +24,7 @@ import {
   WorkloadInputSchema,
 } from "@/lib/schemas";
 import type { AuditSummary, ProviderId, WorkloadLine } from "@/lib/types";
+import { LeadCaptureCard } from "@/components/LeadCaptureCard";
 import { PlainEnglishIntake } from "@/components/PlainEnglishIntake";
 import { ResultsDashboard } from "@/components/ResultsDashboard";
 
@@ -634,6 +635,13 @@ export function WorkloadBuilder() {
             audit={audit}
             lines={lines}
             needsRecalc={needsRecalc}
+            leadCaptureSlot={
+              <LeadCaptureCard
+                key={`${audit.savingsBucket}-${Math.round(audit.totalMonthlySavings)}`}
+                audit={audit}
+                lines={lines}
+              />
+            }
           />
         </div>
       )}

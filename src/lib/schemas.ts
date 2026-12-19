@@ -94,5 +94,38 @@ export const WorkloadInputSchema = z.object({
   lines: z.array(WorkloadLineSchema).min(1).max(20),
 });
 
+export const SPEND_BAND_VALUES = [
+  "under_500",
+  "500_to_2000",
+  "2000_to_10000",
+  "10000_to_50000",
+  "over_50000",
+] as const;
+
+export const SPEND_BAND_LABELS: Record<(typeof SPEND_BAND_VALUES)[number], string> = {
+  under_500: "Under $500 / mo",
+  "500_to_2000": "$500 – $2,000 / mo",
+  "2000_to_10000": "$2,000 – $10,000 / mo",
+  "10000_to_50000": "$10,000 – $50,000 / mo",
+  over_50000: "$50,000+ / mo",
+};
+
+export const LeadSubmissionSchema = z.object({
+  reportId: z
+    .string()
+    .regex(/^[a-zA-Z0-9_-]{8,32}$/, "Invalid report ID")
+    .optional(),
+  lines: z.array(WorkloadLineSchema).min(1).max(20),
+  email: z.string().trim().email("Enter a valid email address").max(254),
+  companyName: z.string().trim().max(120).optional().or(z.literal("")),
+  role: z.string().trim().max(100).optional().or(z.literal("")),
+  monthlySpendBand: z.enum(SPEND_BAND_VALUES).optional().or(z.literal("")),
+  alertOptIn: z.boolean().default(false),
+  meterlineCallRequested: z.boolean().default(false),
+  // Honeypot field for bot filtering (must remain empty)
+  website: z.string().max(200).optional().or(z.literal("")),
+});
+
 export type ValidatedWorkloadLine = z.infer<typeof WorkloadLineSchema>;
 export type ValidatedWorkloadInput = z.infer<typeof WorkloadInputSchema>;
+export type ValidatedLeadSubmission = z.infer<typeof LeadSubmissionSchema>;

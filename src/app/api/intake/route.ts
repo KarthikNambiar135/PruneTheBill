@@ -8,9 +8,9 @@ import {
   parseAndValidateIntakeResponse,
 } from "@/lib/intake-parser";
 import {
-  checkRateLimit,
-  reconcileIntakeTokenUsage,
-  reserveIntakeDailyBudget,
+  checkRateLimitPersistent,
+  reconcileIntakeTokenUsagePersistent,
+  reserveIntakeDailyBudgetPersistent,
 } from "@/lib/rate-limit";
 
 const IntakeRequestSchema = z.object({
@@ -61,7 +61,11 @@ export async function POST(request: NextRequest) {
   const ip = getClientIp(request);
 
   // 1. Per-IP sliding window rate limit: max 10 intake requests per 15 minutes
-  const ipRate = checkRateLimit(`intake:${ip}`, 10, 15 * 60 * 1000);
+  const ipRate = await checkRateLimitPersistent(
+    `intake:${ip}`,
+    10,
+    15 * 60 * 1000,
+  );
   if (!ipRate.allowed) {
     return fallbackResponse(
       429,
@@ -100,7 +104,7 @@ export async function POST(request: NextRequest) {
   }
 
   // 4. Enforce hard daily spend safety cap (< $5/day)
-  const budget = reserveIntakeDailyBudget();
+  const budget = await reserveIntakeDailyBudgetPersistent();
   if (!budget.allowed) {
     return fallbackResponse(
       429,
@@ -153,7 +157,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (!upstream.ok) {
-      reconcileIntakeTokenUsage(0, 0);
+      await reconcileIntakeTokenUsagePersistent(0, 0);
       return fallbackResponse(
         502,
         "UPSTREAM_ERROR",
@@ -166,7 +170,7 @@ export async function POST(request: NextRequest) {
       usage?: { prompt_tokens?: number; completion_tokens?: number };
     };
 
-    reconcileIntakeTokenUsage(
+    await reconcileIntakeTokenUsagePersistent(
       data.usage?.prompt_tokens ?? 0,
       data.usage?.completion_tokens ?? 0,
     );
@@ -191,7 +195,7 @@ export async function POST(request: NextRequest) {
       lines: parsed.lines,
     });
   } catch (error) {
-    reconcileIntakeTokenUsage(0, 0);
+    await reconcileIntakeTokenUsagePersistent(0, 0);
     const isTimeout =
       error instanceof Error &&
       (error.name === "TimeoutError" || error.name === "AbortError");
