@@ -1,9 +1,5 @@
 # Retrospective (`RETRO.md`)
 
-> Review and adjust question 5 self-ratings and any personal notes before final submission so they reflect your exact voice.
-
----
-
 ## 1. The hardest bug you hit, and how you found it
 
 The subtlest bug was not a crash—it was a silent accuracy distortion in two places around the intake parser and React rendering, and the live integration check caught the sneakiest one. When we smoke-tested `nvidia/nemotron-3.5-lightning-30b-a3b` live via `fetch()` on Day 5, the endpoint responded in 1.7 seconds with HTTP 200 and clean, parseable JSON—no syntax errors, no exceptions—yet it returned `"repeatedPrefixPct": 0.1` and `"deferrable24hPct": 0.05`. I suspected the model was confusing `0..1` decimal probabilities with `0..100` integer percentages. In the earlier parser (`Math.min(100, Math.max(0, Math.round(value)))`), `0.1` rounded silently to `0%` and `0.7` would have rounded to `1%`, quietly zeroing out prompt-caching and batch savings for users without raising any validation error. First, I checked whether the JSON schema passed Zod (it did, because `0.1` is finite and `>= 0 && <= 100`). Next, I tightened the system prompt to explicitly demand whole integer percentages (`70`, never `0.7`) and added `normalizePercentField()` in `src/lib/intake-parser.ts` to convert `(0, 1)` decimals into integer percentages while adding those fields to `inferredFields`. That turned a silent math error into a visible, user-reviewable field with regression test coverage.
