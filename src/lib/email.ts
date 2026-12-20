@@ -54,7 +54,7 @@ export function buildReportEmailContent(params: {
     <div style="font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:600px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.5;">
       <p style="font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#0f766e;margin:0 0 8px;">PruneTheBill by Meterline</p>
       <h1 style="font-size:22px;margin:0 0 12px;">Your LLM Cost Audit is Saved</h1>
-      <p style="font-size:14px;color:#334155;margin:0 0 20px;">Here is your deterministic breakdown. Your public share link strips your email and company name automatically.</p>
+      <p style="font-size:14px;color:#334155;margin:0 0 20px;">Here is your breakdown and shareable report link.</p>
 
       <table style="width:100%;border-collapse:collapse;margin-bottom:20px;background:#0f172a;color:#ffffff;border-radius:10px;overflow:hidden;">
         <tr>
@@ -102,7 +102,7 @@ export function buildReportEmailContent(params: {
         `- ${r.lineName}: ${r.currentModelName} (${formatUsd(r.currentMonthlyCost)}/mo) -> ${r.recommendedModelName} (${formatUsd(r.selfServeOptimizedCost)}/mo)`,
     ),
     "",
-    `Open report (email & company stripped): ${publicUrl}`,
+    `Open report: ${publicUrl}`,
   ];
 
   return { subject, html, text: textLines.join("\n") };

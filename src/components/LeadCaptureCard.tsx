@@ -147,8 +147,8 @@ export function LeadCaptureCard({ audit, lines }: LeadCaptureCardProps) {
                 : "Email this report & get a shareable link"}
           </h3>
           <p className="mt-1 text-sm text-slate-700">
-            No login required. Public share links strip your email and company
-            name — only models, volumes, and savings appear.
+            No login required. Public links show only models, volumes, and
+            savings.
           </p>
         </div>
 
@@ -214,10 +214,6 @@ export function LeadCaptureCard({ audit, lines }: LeadCaptureCardProps) {
                   </Link>
                 )}
               </div>
-              <p className="text-xs text-emerald-900">
-                Email and company name are excluded from the public URL and
-                Open Graph preview image.
-              </p>
             </div>
           </div>
         </div>
@@ -262,7 +258,7 @@ export function LeadCaptureCard({ audit, lines }: LeadCaptureCardProps) {
               htmlFor="lead-company"
               className="block text-xs font-medium text-slate-700"
             >
-              Company name <span className="text-slate-600">(optional, never public)</span>
+              Company name <span className="text-slate-600">(optional)</span>
             </label>
             <input
               id="lead-company"

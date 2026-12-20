@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ShieldCheck } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { ResultsDashboard } from "@/components/ResultsDashboard";
 import { formatUsd } from "@/lib/format";
 import { getPublicReportById, resolvePublicAppUrl } from "@/lib/report-store";
@@ -37,7 +37,7 @@ export async function generateMetadata({
     auditSummary.savingsBucket === "already_efficient"
       ? "Already Lean LLM Stack — PruneTheBill Audit"
       : `Saving ${annualSavings}/yr on LLM APIs (${pct}% lower) — PruneTheBill`;
-  const description = `Monthly LLM bill audit: ${current}/mo -> ${optimized}/mo across ${auditSummary.lineResults.length} workload line${auditSummary.lineResults.length === 1 ? "" : "s"}. Zero PII shared.`;
+  const description = `Monthly LLM bill audit: ${current}/mo -> ${optimized}/mo across ${auditSummary.lineResults.length} workload line${auditSummary.lineResults.length === 1 ? "" : "s"}.`;
 
   return {
     title,
@@ -101,9 +101,8 @@ export default async function PublicReportPage({ params }: PageProps) {
         <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
           Shared LLM cost audit
         </h1>
-        <p className="flex items-center gap-1.5 text-xs text-slate-600">
-          <ShieldCheck className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
-          Generated {createdDate} · Email and company name stripped
+        <p className="text-xs text-slate-600">
+          Generated {createdDate}
         </p>
       </header>
 

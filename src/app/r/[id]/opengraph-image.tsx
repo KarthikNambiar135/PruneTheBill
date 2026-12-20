@@ -114,7 +114,7 @@ export default async function OpenGraphImage({
               fontWeight: 600,
             }}
           >
-            {linesCount} workload line{linesCount === 1 ? "" : "s"} audited · No PII
+            {linesCount} workload line{linesCount === 1 ? "" : "s"} audited
           </div>
         </div>
 
