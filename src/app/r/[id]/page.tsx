@@ -73,27 +73,38 @@ export default async function PublicReportPage({ params }: PageProps) {
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
-      <header className="mb-8 flex flex-col gap-4 border-b border-slate-200 pb-6 sm:flex-row sm:items-end sm:justify-between">
-        <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 rounded-full border border-teal-200 bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-900">
-            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-            PruneTheBill Public Snapshot · Email &amp; company stripped
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            Shared LLM Cost Audit
-          </h1>
-          <p className="text-sm text-slate-600">
-            Generated {createdDate} using verified pricing across 7 providers.
-          </p>
+      <nav
+        aria-label="Brand"
+        className="mb-6 flex items-center justify-between border-b border-slate-200/80 pb-3"
+      >
+        <div className="flex items-baseline gap-2">
+          <Link
+            href="/"
+            className="text-base font-bold tracking-tight text-slate-900"
+          >
+            PruneTheBill
+          </Link>
+          <span className="text-xs font-medium text-slate-600">
+            by Meterline
+          </span>
         </div>
-
         <Link
           href="/"
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-800"
+          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-teal-700 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-teal-800"
         >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          Audit your own LLM bill
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+          Audit your bill
         </Link>
+      </nav>
+
+      <header className="mb-6 space-y-1">
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+          Shared LLM cost audit
+        </h1>
+        <p className="flex items-center gap-1.5 text-xs text-slate-600">
+          <ShieldCheck className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
+          Generated {createdDate} · Email and company name stripped
+        </p>
       </header>
 
       <ResultsDashboard

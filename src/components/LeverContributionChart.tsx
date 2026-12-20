@@ -1,7 +1,6 @@
 import {
   buildLeverChartSegments,
   buildStackedSvgRects,
-  buildWaterfallStages,
 } from "@/lib/chart-data";
 import { formatUsd } from "@/lib/format";
 import type { AuditSummary } from "@/lib/types";
@@ -15,8 +14,6 @@ export function LeverContributionChart({ audit }: LeverContributionChartProps) {
     audit.levers,
     audit.currentMonthlySpend,
   );
-  const stages = buildWaterfallStages(audit);
-  const maxStage = Math.max(1, audit.currentMonthlySpend);
   const maxSegment = Math.max(
     1,
     ...segments.map((segment) => segment.savingsUsd),
@@ -27,169 +24,97 @@ export function LeverContributionChart({ audit }: LeverContributionChartProps) {
   return (
     <section
       aria-labelledby="lever-chart-heading"
-      className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6"
+      className="rounded-xl bg-white p-5 shadow-[0_1px_3px_rgba(15,23,42,0.06)] ring-1 ring-slate-200/70 sm:p-6"
     >
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div>
-          <h3
-            id="lever-chart-heading"
-            className="text-base font-bold text-slate-900"
-          >
-            Savings Breakdown by Optimization Lever
-          </h3>
-          <p className="mt-0.5 text-xs text-slate-600">
-            Sequential waterfall contribution — each lever is computed on
-            remaining spend so savings never double-count.
-          </p>
-        </div>
-        <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-700 tabular-nums">
-          Total: {formatUsd(audit.totalMonthlySavings)}/mo
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h3
+          id="lever-chart-heading"
+          className="text-sm font-semibold text-slate-900"
+        >
+          Where the savings come from
+        </h3>
+        <span className="text-xs text-slate-600 tabular-nums">
+          {formatUsd(audit.totalMonthlySavings)}/mo total · applied in order, no
+          double-counting
         </span>
       </div>
 
       {!hasAnySavings ? (
-        <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50 px-4 py-5 text-sm text-slate-700">
-          All levers show $0 in recoverable waste — your current workload setup
-          has no missed downgrade, caching, or batch opportunities.
-        </div>
+        <p className="mt-3 text-sm text-slate-600">
+          No missed downgrade, caching, or batch opportunities found.
+        </p>
       ) : (
-        <div className="mt-5 space-y-6">
-          {/* Proportional stacked bar */}
-          <figure className="space-y-2">
-            <figcaption className="text-xs font-medium text-slate-700">
-              Share of total monthly savings ({formatUsd(audit.totalMonthlySavings)}
-              /mo)
-            </figcaption>
-            <svg
-              viewBox="0 0 1000 32"
-              role="img"
-              aria-label={`Stacked savings breakdown totaling ${formatUsd(audit.totalMonthlySavings)} per month`}
-              className="h-7 w-full overflow-hidden rounded-lg border border-slate-200 bg-slate-100"
-              preserveAspectRatio="none"
-            >
-              <title>
-                Savings share by lever totaling{" "}
-                {formatUsd(audit.totalMonthlySavings)} per month
-              </title>
-              {stackedRects.map((rect) => (
-                <rect
-                  key={rect.id}
-                  x={rect.x}
-                  y={0}
-                  width={Math.max(2, rect.width)}
-                  height={32}
-                  fill={rect.colorHex}
+        <div className="mt-4 space-y-4">
+          <svg
+            viewBox="0 0 1000 18"
+            role="img"
+            aria-label={`Savings share across levers totaling ${formatUsd(audit.totalMonthlySavings)} per month`}
+            className="h-3.5 w-full overflow-hidden rounded-md bg-slate-100"
+            preserveAspectRatio="none"
+          >
+            <title>
+              Monthly savings breakdown totaling{" "}
+              {formatUsd(audit.totalMonthlySavings)} per month
+            </title>
+            {stackedRects.map((rect) => (
+              <rect
+                key={rect.id}
+                x={rect.x}
+                y={0}
+                width={Math.max(2, rect.width)}
+                height={18}
+                fill={rect.colorHex}
+              >
+                <title>
+                  {rect.label}: {formatUsd(rect.savingsUsd)}/mo (
+                  {Math.round(rect.shareOfTotalSavingsPct)}%)
+                </title>
+              </rect>
+            ))}
+          </svg>
+
+          <ul className="divide-y divide-slate-100">
+            {segments.map((seg) => {
+              const barPct =
+                seg.savingsUsd > 0
+                  ? Math.max(2, (seg.savingsUsd / maxSegment) * 100)
+                  : 0;
+              return (
+                <li
+                  key={seg.id}
+                  className="grid grid-cols-[minmax(130px,160px)_1fr_auto] items-center gap-3 py-2 text-xs"
                 >
-                  <title>
-                    {rect.label}: {formatUsd(rect.savingsUsd)}/mo (
-                    {Math.round(rect.shareOfTotalSavingsPct)}%)
-                  </title>
-                </rect>
-              ))}
-            </svg>
-          </figure>
+                  <span className="inline-flex items-center gap-2 font-medium text-slate-800">
+                    <span
+                      className={`inline-block h-2 w-2 shrink-0 rounded-sm ${seg.dotClass}`}
+                      aria-hidden="true"
+                    />
+                    {seg.label}
+                  </span>
 
-          {/* Individual lever horizontal comparison bars */}
-          <div className="grid gap-6 lg:grid-cols-2">
-            <div className="space-y-3">
-              <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-600">
-                Contribution per lever
-              </h4>
-              <ul className="space-y-3">
-                {segments.map((seg) => {
-                  const barPct =
-                    seg.savingsUsd > 0
-                      ? Math.max(2, (seg.savingsUsd / maxSegment) * 100)
-                      : 0;
-                  return (
-                    <li key={seg.id} className="space-y-1">
-                      <div className="flex items-baseline justify-between gap-2 text-xs">
-                        <span className="inline-flex items-center gap-2 font-semibold text-slate-900">
-                          <span
-                            className={`inline-block h-2.5 w-2.5 rounded-xs ${seg.dotClass}`}
-                            aria-hidden="true"
-                          />
-                          {seg.label}
-                        </span>
-                        <span className="font-semibold text-slate-900 tabular-nums">
-                          {formatUsd(seg.savingsUsd)}/mo{" "}
-                          <span className="font-normal text-slate-600">
-                            ({Math.round(seg.shareOfTotalSavingsPct)}%)
-                          </span>
-                        </span>
-                      </div>
-                      <div
-                        className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100"
-                        aria-hidden="true"
-                      >
-                        <div
-                          className="h-full rounded-full transition-all"
-                          style={{
-                            width: `${barPct}%`,
-                            backgroundColor: seg.colorHex,
-                          }}
-                        />
-                      </div>
-                      <p className="text-[11px] text-slate-600">
-                        {seg.description}
-                      </p>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
+                  <div
+                    className="h-1.5 w-full overflow-hidden rounded-sm bg-slate-100"
+                    aria-hidden="true"
+                  >
+                    <div
+                      className="h-full rounded-sm"
+                      style={{
+                        width: `${barPct}%`,
+                        backgroundColor: seg.colorHex,
+                      }}
+                    />
+                  </div>
 
-            {/* Step-by-step spend waterfall */}
-            <div className="space-y-3">
-              <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-600">
-                Bill reduction waterfall
-              </h4>
-              <ol className="space-y-2.5">
-                {stages.map((stage) => {
-                  const widthPct = Math.max(
-                    stage.amountUsd > 0 ? 2 : 0,
-                    (stage.amountUsd / maxStage) * 100,
-                  );
-                  const barColor =
-                    stage.kind === "start"
-                      ? "bg-slate-700"
-                      : stage.kind === "final"
-                        ? "bg-emerald-600"
-                        : stage.kind === "subtotal"
-                          ? "bg-teal-700"
-                          : "bg-slate-400";
-                  return (
-                    <li key={stage.label} className="space-y-1">
-                      <div className="flex items-baseline justify-between gap-2 text-xs">
-                        <span className="font-medium text-slate-800">
-                          {stage.label}
-                        </span>
-                        <span className="tabular-nums">
-                          {stage.deltaUsd > 0 && (
-                            <span className="mr-1.5 font-medium text-emerald-700">
-                              -{formatUsd(stage.deltaUsd)}
-                            </span>
-                          )}
-                          <strong className="text-slate-900">
-                            {formatUsd(stage.amountUsd)}/mo
-                          </strong>
-                        </span>
-                      </div>
-                      <div
-                        className="h-2 w-full overflow-hidden rounded-full bg-slate-100"
-                        aria-hidden="true"
-                      >
-                        <div
-                          className={`h-full rounded-full ${barColor}`}
-                          style={{ width: `${widthPct}%` }}
-                        />
-                      </div>
-                    </li>
-                  );
-                })}
-              </ol>
-            </div>
-          </div>
+                  <span className="w-[104px] text-right font-semibold text-slate-900 tabular-nums">
+                    {formatUsd(seg.savingsUsd)}
+                    <span className="ml-1.5 font-normal text-slate-600">
+                      {Math.round(seg.shareOfTotalSavingsPct)}%
+                    </span>
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
         </div>
       )}
     </section>

@@ -132,13 +132,7 @@ export function LeadCaptureCard({ audit, lines }: LeadCaptureCardProps) {
     <section
       id="save-share-section"
       aria-labelledby="save-share-heading"
-      className={`rounded-xl border p-5 shadow-xs sm:p-6 ${
-        isHighSavings
-          ? "border-teal-300 bg-teal-50/40"
-          : isAlreadyLean
-            ? "border-emerald-300 bg-emerald-50/40"
-            : "border-slate-200 bg-white"
-      }`}
+      className="rounded-xl bg-white p-5 shadow-[0_1px_3px_rgba(15,23,42,0.06)] ring-1 ring-slate-200/70 sm:p-6"
     >
       <div className="flex flex-col gap-3 border-b border-slate-200 pb-4 sm:flex-row sm:items-start sm:justify-between">
         <div>

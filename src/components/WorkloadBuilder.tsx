@@ -210,7 +210,7 @@ export function WorkloadBuilder() {
 
       <section
         aria-labelledby="workload-lines-heading"
-        className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6"
+        className="space-y-4 rounded-xl bg-white p-5 shadow-[0_1px_3px_rgba(15,23,42,0.06)] ring-1 ring-slate-200/70 sm:p-6"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -269,7 +269,7 @@ export function WorkloadBuilder() {
             return (
               <fieldset
                 key={line.id}
-                className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5"
+                className="rounded-lg bg-slate-50/90 p-4 ring-1 ring-slate-200/60"
               >
                 <legend className="sr-only">
                   Workload line {index + 1}: {line.name}

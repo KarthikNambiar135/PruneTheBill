@@ -40,42 +40,42 @@ export function buildLeverChartSegments(
   }> = [
     {
       id: "downgradeSavings",
-      label: "Model Downgrade",
+      label: "Model downgrade",
       shortLabel: "Downgrade",
-      colorHex: "#0f766e", // teal-700
+      colorHex: "#0f766e", // teal-700 (primary accent)
       dotClass: "bg-teal-700",
       description: "Cheaper model meeting task quality bar",
     },
     {
-      id: "cachingSavings",
-      label: "Prompt Caching",
-      shortLabel: "Caching",
-      colorHex: "#0284c7", // sky-600
-      dotClass: "bg-sky-600",
-      description: "Discounted reads on repeated prefixes",
-    },
-    {
       id: "batchSavings",
-      label: "Batch / Off-Peak",
+      label: "Batch / off-peak",
       shortLabel: "Batch",
-      colorHex: "#6366f1", // indigo-500
-      dotClass: "bg-indigo-500",
+      colorHex: "#14b8a6", // teal-500 (same family)
+      dotClass: "bg-teal-500",
       description: "50% off 24h-deferrable async runs",
     },
     {
       id: "routingSavings",
-      label: "Smart Routing",
+      label: "Smart routing",
       shortLabel: "Routing",
-      colorHex: "#d97706", // amber-600
-      dotClass: "bg-amber-600",
-      description: "Easy query offload to fast small tier",
+      colorHex: "#334155", // slate-700
+      dotClass: "bg-slate-700",
+      description: "Easy queries sent to fast small tier",
+    },
+    {
+      id: "cachingSavings",
+      label: "Prompt caching",
+      shortLabel: "Caching",
+      colorHex: "#64748b", // slate-500
+      dotClass: "bg-slate-500",
+      description: "Discounted reads on repeated prefix",
     },
     {
       id: "meterlineSavings",
       label: "Meterline (-20%)",
       shortLabel: "Meterline",
-      colorHex: "#059669", // emerald-600
-      dotClass: "bg-emerald-600",
+      colorHex: "#94a3b8", // slate-400
+      dotClass: "bg-slate-400",
       description: "Flat 20% committed capacity discount",
     },
   ];
@@ -170,17 +170,17 @@ export function getQualityTierBadge(rank: 1 | 2 | 3): {
   if (rank === 1) {
     return {
       label: "Tier 1 · Frontier",
-      className: "bg-indigo-100 text-indigo-900 border-indigo-200",
+      className: "bg-slate-900 text-white border-slate-900",
     };
   }
   if (rank === 2) {
     return {
       label: "Tier 2 · Balanced",
-      className: "bg-teal-100 text-teal-900 border-teal-200",
+      className: "bg-teal-50 text-teal-900 border-teal-200",
     };
   }
   return {
     label: "Tier 3 · Fast / Small",
-    className: "bg-slate-100 text-slate-800 border-slate-200",
+    className: "bg-slate-100 text-slate-700 border-slate-200",
   };
 }

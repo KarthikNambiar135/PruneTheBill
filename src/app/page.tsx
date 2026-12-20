@@ -2,27 +2,39 @@ import { WorkloadBuilder } from "@/components/WorkloadBuilder";
 
 export default function HomePage() {
   return (
-    <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
-      <header className="mb-8 space-y-3">
-        <div className="inline-flex items-center gap-2 rounded-full border border-teal-200 bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-900">
-          PruneTheBill by Meterline
+    <main className="mx-auto max-w-5xl px-6 py-6 sm:py-10">
+      <nav
+        aria-label="Brand"
+        className="mb-6 flex items-baseline justify-between border-b border-slate-200/80 pb-3"
+      >
+        <div className="flex items-baseline gap-2">
+          <span className="text-base font-bold tracking-tight text-slate-900">
+            PruneTheBill
+          </span>
+          <span className="text-xs font-medium text-slate-600">
+            by Meterline
+          </span>
         </div>
-        <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-          See where your LLM API bill is leaking — in 60 seconds.
+        <span className="text-xs text-slate-600">
+          33 models · 7 providers · No login
+        </span>
+      </nav>
+
+      <header className="mb-6 space-y-1.5">
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+          See where your LLM API bill is leaking.
         </h1>
-        <p className="max-w-2xl text-base text-slate-600">
-          Describe your workload or enter traffic numbers directly. We run
-          deterministic math across 33 verified models from 7 providers to
-          calculate safe model downgrades, prompt caching, batch pricing, and
-          routing savings.
+        <p className="max-w-2xl text-sm leading-relaxed text-slate-600">
+          Compare official rates across OpenAI, Anthropic, Gemini, Mistral,
+          DeepSeek, Together, and Groq using deterministic math.
         </p>
       </header>
 
       <WorkloadBuilder />
 
-      <footer className="mt-10 border-t border-slate-200 pt-6 text-xs text-slate-600">
-        No signup required. Pricing verified 2026-12-16 across OpenAI,
-        Anthropic, Google Gemini, Mistral, DeepSeek, Together AI, and Groq.
+      <footer className="mt-10 border-t border-slate-200/80 pt-5 text-xs text-slate-600">
+        Pricing verified 2026-12-16 from official vendor docs. Email is never
+        required to view or share results.
       </footer>
     </main>
   );
