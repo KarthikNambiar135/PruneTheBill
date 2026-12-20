@@ -121,6 +121,33 @@ Here is your extracted JSON:
     expect(outcome.lines[0]!.inferredFields).toContain("avgInputTokens");
   });
 
+  it("normalizes decimal percentages (0.7 -> 70) returned by open-weight models and tags them inferred", () => {
+    const decimalPct = JSON.stringify({
+      parseStatus: "ok",
+      lines: [
+        {
+          name: "Support Bot",
+          provider: "openai",
+          modelId: "gpt-4.1-2025-04-14",
+          requestsPerMonth: 40000,
+          avgInputTokens: 2000,
+          avgOutputTokens: 300,
+          taskType: "chat",
+          qualityRequirement: "good_enough",
+          repeatedPrefixPct: 0.7,
+          deferrable24hPct: 0.05,
+        },
+      ],
+    });
+    const outcome = parseAndValidateIntakeResponse(decimalPct);
+    expect(outcome.ok).toBe(true);
+    if (!outcome.ok) return;
+    expect(outcome.lines[0]!.repeatedPrefixPct).toBe(70);
+    expect(outcome.lines[0]!.deferrable24hPct).toBe(5);
+    expect(outcome.lines[0]!.inferredFields).toContain("repeatedPrefixPct");
+    expect(outcome.lines[0]!.inferredFields).toContain("deferrable24hPct");
+  });
+
   it("rejects malformed JSON, invalid schema enums, and unclear/prompt-injection outputs", () => {
     expect(parseAndValidateIntakeResponse("not json at all").ok).toBe(false);
 

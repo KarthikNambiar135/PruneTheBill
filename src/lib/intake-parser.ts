@@ -135,8 +135,8 @@ export function buildIntakeSystemPrompt(): string {
     '      "avgOutputTokens": integer >= 0 (if omitted: ~300 for chat, ~60 for tagging/classification, ~600 for code/summary),',
     '      "taskType": "chat" | "classification_extraction" | "summarisation" | "code_generation" | "rag_qa" | "agentic_multi_step",',
     '      "qualityRequirement": "must_stay_frontier" | "good_enough" | "cheapest_that_works",',
-    '      "repeatedPrefixPct": number 0..100 (e.g. "long system prompt" -> 65-75; unknown -> 20),',
-    '      "deferrable24hPct": number 0..100 (e.g. "nightly/batch/offline" -> 100; real-time chat -> 0),',
+    '      "repeatedPrefixPct": integer 0 to 100 (whole percent, NOT decimal! e.g. "long system prompt" -> 70, NEVER 0.7; unknown -> 20),',
+    '      "deferrable24hPct": integer 0 to 100 (whole percent, NOT decimal! e.g. "nightly/batch/offline" -> 100, NEVER 1.0; real-time chat -> 0),',
     '      "inferredFields": string[] (EVERY field above that you estimated or defaulted rather than read directly from user text)',
     "    }",
     "  ]",
@@ -238,6 +238,22 @@ export type ParseIntakeOutcome =
       message: string;
     };
 
+function normalizePercentField(value: number): {
+  pct: number;
+  wasNormalizedFromDecimal: boolean;
+} {
+  if (value > 0 && value < 1) {
+    return {
+      pct: Math.min(100, Math.max(0, Math.round(value * 100))),
+      wasNormalizedFromDecimal: true,
+    };
+  }
+  return {
+    pct: Math.min(100, Math.max(0, Math.round(value))),
+    wasNormalizedFromDecimal: false,
+  };
+}
+
 export function parseAndValidateIntakeResponse(
   rawText: string,
 ): ParseIntakeOutcome {
@@ -285,6 +301,12 @@ export function parseAndValidateIntakeResponse(
       inferredSet.add("provider");
     }
 
+    const prefixNorm = normalizePercentField(line.repeatedPrefixPct);
+    if (prefixNorm.wasNormalizedFromDecimal) inferredSet.add("repeatedPrefixPct");
+
+    const batchNorm = normalizePercentField(line.deferrable24hPct);
+    if (batchNorm.wasNormalizedFromDecimal) inferredSet.add("deferrable24hPct");
+
     return {
       id: `intake-${Date.now()}-${index + 1}`,
       name: line.name.slice(0, 80),
@@ -304,8 +326,8 @@ export function parseAndValidateIntakeResponse(
       ),
       taskType: line.taskType,
       qualityRequirement: line.qualityRequirement,
-      repeatedPrefixPct: Math.min(100, Math.max(0, Math.round(line.repeatedPrefixPct))),
-      deferrable24hPct: Math.min(100, Math.max(0, Math.round(line.deferrable24hPct))),
+      repeatedPrefixPct: prefixNorm.pct,
+      deferrable24hPct: batchNorm.pct,
       inferredFields: Array.from(inferredSet),
     };
   });
