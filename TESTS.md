@@ -1,6 +1,6 @@
 # Automated Test Inventory (`TESTS.md`)
 
-PruneTheBill uses **Vitest v5** (`vitest.config.mts`) and runs **26 automated tests across 4 files** on every push to `main` via GitHub Actions (`.github/workflows/ci.yml`).
+PruneTheBill uses **Vitest v5** (`vitest.config.mts`) and runs **27 automated tests across 4 files** on every push to `main` via GitHub Actions (`.github/workflows/ci.yml`).
 
 ## How to Run
 ```bash
@@ -26,11 +26,12 @@ npm run build     # Next.js production build
 - **Honesty thresholds & Top-3 metadata:** Triggers `high_meterline` (`>$1,000/mo`), triggers `already_efficient` (`<$50/mo`, `$0` self-serve on `ministral-3-3b-25-12`), and verifies `topThreeOptions` and `oneSentenceReason`.
 - **Schema cross-reference validation:** Verifies `WorkloadInputSchema` rejects unknown `modelId`s and provider/model mismatches.
 
-### 2. `tests/intake.test.ts` (8 tests — LLM Intake Parsing, Validation & Guardrails)
+### 2. `tests/intake.test.ts` (9 tests — LLM Intake Parsing, Validation & Guardrails)
 - **Clean multi-line extraction:** Parses structured JSON and preserves `inferredFields`.
 - **`<think>` & markdown fence stripping:** Verifies `extractJsonString` removes reasoning tags, ```` ```json ```` fences, and surrounding prose.
 - **Informal alias normalization:** Maps `"GPT-4-class"` → `gpt-4.1-2025-04-14` and flags `modelId` / `provider` as `AI inferred`.
 - **Decimal percentage normalization:** Converts `(0, 1)` decimals (e.g., `0.7` / `0.05` emitted by open-weight models in live testing) into whole percentages (`70` / `5`) and tags them `inferred`.
+- **Provider prefix stripping & null tolerance:** Strips accidental `openai:` prefixes from `modelId` and safely handles `null` optional fields (`reason`, `inferredFields`, `repeatedPrefixPct`) emitted in JSON mode.
 - **Invalid JSON / enum / prompt-injection rejection:** Rejects non-JSON, invalid `taskType` enums, `parseStatus: "unclear"`, and escapes `</user_workload>` tag-breakout attempts.
 - **Missing `NVIDIA_API_KEY` fallback:** Returns HTTP `503` with `fallbackToManual: true` and `AI_UNAVAILABLE`.
 - **Upstream timeout fallback:** Mocks `TimeoutError` and verifies HTTP `504` with `fallbackToManual: true` without throwing.

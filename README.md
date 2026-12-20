@@ -2,7 +2,7 @@
 
 PruneTheBill is a free, zero-login web app that audits a team's monthly LLM API bill across 33 verified models from 7 providers (OpenAI, Anthropic, Google Gemini, Mistral, DeepSeek, Together AI, and Groq). It is built for startup CTOs, founders, and staff engineers who want deterministic, non-double-counted savings across model downgrades, prompt caching, 24-hour batch/off-peak pricing, complexity routing, and Meterline's 20% committed-capacity discount—without guessing token math.
 
-**Live Deployed URL:** _[Add Vercel URL after importing repo — see Deploy section below]_  
+**Live Deployed URL:** https://prune-the-bill.vercel.app/  
 **Demo Video:** _[Add Loom / YouTube demo link before final submission]_
 
 ---
@@ -58,7 +58,7 @@ Open `http://localhost:3000`. Even with **zero API keys set**, the manual worklo
 ```bash
 npm run lint       # ESLint (Next.js 16 + React 19 + TS rules)
 npm run typecheck  # tsc --noEmit (strict + noUncheckedIndexedAccess)
-npm test           # Vitest suite (26 tests across 4 files)
+npm test           # Vitest suite (27 tests across 4 files)
 npm run build      # Production Next.js Turbopack build
 ```
 

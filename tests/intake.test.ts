@@ -148,6 +148,35 @@ Here is your extracted JSON:
     expect(outcome.lines[0]!.inferredFields).toContain("deferrable24hPct");
   });
 
+  it("strips accidental provider: prefixes and tolerates null optional fields from NIM json_object mode", () => {
+    const prefixed = JSON.stringify({
+      parseStatus: "ok",
+      reason: null,
+      lines: [
+        {
+          name: "Support Bot",
+          provider: "openai",
+          modelId: "openai:gpt-4.1-2025-04-14",
+          requestsPerMonth: 40000,
+          avgInputTokens: 1500,
+          avgOutputTokens: 300,
+          taskType: "chat",
+          qualityRequirement: "good_enough",
+          repeatedPrefixPct: null,
+          deferrable24hPct: 0,
+          inferredFields: null,
+        },
+      ],
+    });
+    const outcome = parseAndValidateIntakeResponse(prefixed);
+    expect(outcome.ok).toBe(true);
+    if (!outcome.ok) return;
+    expect(outcome.lines[0]!.modelId).toBe("gpt-4.1-2025-04-14");
+    expect(outcome.lines[0]!.repeatedPrefixPct).toBe(0);
+    expect(outcome.lines[0]!.inferredFields).toContain("modelId");
+    expect(outcome.lines[0]!.inferredFields).toContain("repeatedPrefixPct");
+  });
+
   it("rejects malformed JSON, invalid schema enums, and unclear/prompt-injection outputs", () => {
     expect(parseAndValidateIntakeResponse("not json at all").ok).toBe(false);
 

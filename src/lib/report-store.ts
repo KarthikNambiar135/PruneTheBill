@@ -52,13 +52,33 @@ function sanitizeLinesForPublicStorage(lines: WorkloadLine[]): WorkloadLine[] {
 
 export function resolvePublicAppUrl(requestOrigin?: string): string {
   const configured = process.env.NEXT_PUBLIC_APP_URL?.trim();
-  if (configured && !configured.includes("localhost:3000")) {
+  const isLocalConfigured =
+    !configured ||
+    configured.includes("localhost") ||
+    configured.includes("127.0.0.1");
+
+  if (configured && !isLocalConfigured) {
     return configured.replace(/\/+$/, "");
   }
-  if (requestOrigin) {
+
+  const vercelProd = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
+  if (vercelProd) {
+    return `https://${vercelProd.replace(/^https?:\/\//, "").replace(/\/+$/, "")}`;
+  }
+
+  const vercelPreview = process.env.VERCEL_URL?.trim();
+  if (vercelPreview) {
+    return `https://${vercelPreview.replace(/^https?:\/\//, "").replace(/\/+$/, "")}`;
+  }
+
+  if (requestOrigin && !requestOrigin.includes("localhost")) {
     return requestOrigin.replace(/\/+$/, "");
   }
-  return (configured || "http://localhost:3000").replace(/\/+$/, "");
+
+  return (configured || requestOrigin || "http://localhost:3000").replace(
+    /\/+$/,
+    "",
+  );
 }
 
 export async function savePublicReport(

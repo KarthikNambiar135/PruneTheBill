@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
+import { resolvePublicAppUrl } from "@/lib/report-store";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
-  ),
+  metadataBase: new URL(resolvePublicAppUrl()),
   title: "PruneTheBill by Meterline — Cut Your LLM API Bill Without Guessing",
   description:
     "Audit your monthly LLM API spend across OpenAI, Anthropic, Google Gemini, Mistral, DeepSeek, Together AI, and Groq using verified rates.",
