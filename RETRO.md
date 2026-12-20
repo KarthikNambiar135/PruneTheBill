@@ -31,7 +31,7 @@ I worked with Google Antigravity across scaffolding, TypeScript boilerplate, doc
 ## 5. Self-rating (1 to 10)
 
 - **Discipline (8/10):** I kept genuine commits spread across five consecutive days (`Dec 16–20`), logged every session honestly in `BUILD_LOG.md`, and protected a full buffer day (`Dec 21`) instead of cramming at midnight.
-- **Code quality (8/10):** Strict TypeScript with `noUncheckedIndexedAccess`, zero ESLint errors, clean separation between pure deterministic math and UI/API layers, and 26 passing automated tests give the codebase real maintainability.
+- **Code quality (8/10):** Strict TypeScript with `noUncheckedIndexedAccess`, zero ESLint errors, clean separation between pure deterministic math and UI/API layers, and 27 passing automated tests give the codebase real maintainability.
 - **Design sense (8/10):** The dark-slate savings hero, high-contrast WCAG typography, pure SVG waterfall breakdown, and overflow-free mobile Top-3 cards feel like a crisp developer tool rather than a generic SaaS template.
 - **Problem-solving (8/10):** Modeling real provider constraints (non-stacking Groq rules, cache minimums, Haiku `>100k` jump, atomic Postgres spend-cap locks) and catching the decimal-percentage NIM quirk live showed practical debugging rigor.
 - **Product thinking (8/10):** Keeping AI out of the cost math, enforcing user review on `AI inferred` fields, building honest `<$50/mo` messaging, and designing `/r/[id]` OG cards as the growth loop directly serve both users and Meterline's GTM motion.

@@ -76,6 +76,9 @@ All per-token rates below are in **USD per 1,000,000 (1M) tokens** and were veri
 - `magistral-medium-1-2-25-09` (Magistral Medium): input $2.00 / output $5.00 per 1M tokens — https://docs.mistral.ai/models/magistral-medium-1-2-25-09 — checked 2026-12-16
   - Prompt caching: read $0.20 per 1M tokens (10% of base input policy) — https://docs.mistral.ai/inference/conversations/advanced/prompt-caching — checked 2026-12-16
   - Batch API: 50% discount ($1.00 / $2.50 per 1M tokens) — https://docs.mistral.ai/capabilities/batch/ — checked 2026-12-16
+- `mistral-large-3-25-12` (Mistral Large 3, deprecated Oct 31, 2026 — retained as legacy baseline): input $0.50 / output $1.50 per 1M tokens — https://docs.mistral.ai/models/mistral-large-3-25-12 — checked 2026-12-20
+  - Prompt caching: write $0.50 / read $0.05 per 1M tokens (10% of base input policy) — https://docs.mistral.ai/inference/conversations/advanced/prompt-caching — checked 2026-12-20
+  - Batch API: 50% discount ($0.25 / $0.75 per 1M tokens) — https://docs.mistral.ai/capabilities/batch/ — checked 2026-12-20
 - `codestral-25-08` (Codestral 25.08): input $0.30 / output $0.90 per 1M tokens — https://docs.mistral.ai/models/codestral-25-08 — checked 2026-12-16
   - Prompt caching: read $0.03 per 1M tokens (10% of base input policy) — https://docs.mistral.ai/inference/conversations/advanced/prompt-caching — checked 2026-12-16
   - Batch API: 50% discount ($0.15 / $0.45 per 1M tokens) — https://docs.mistral.ai/capabilities/batch/ — checked 2026-12-16

@@ -9,11 +9,19 @@ PruneTheBill is a free, zero-login web app that audits a team's monthly LLM API 
 
 ## Screenshots
 
-> Add 3+ captured screenshots from the live Vercel deployment before submitting (`docs/screenshots/`):
+Captured from the live deployment at `https://prune-the-bill.vercel.app/` (1440×900):
 
-1. _Plain-English intake & persistent multi-line workload editor_ — `docs/screenshots/01-intake-builder.png`
-2. _Results dashboard hero, SVG lever waterfall chart & honest CTA banner_ — `docs/screenshots/02-results-waterfall.png`
-3. _Top-3 model comparison table & shareable public `/r/[id]` OG card preview_ — `docs/screenshots/03-top3-share.png`
+### 1. Plain-English intake & persistent multi-line workload builder
+![PruneTheBill plain-English intake and multi-line workload builder](./docs/screenshots/01-intake-builder.png)
+
+### 2. Savings summary card & sequential lever breakdown chart
+![PruneTheBill estimated savings summary card and SVG lever breakdown chart](./docs/screenshots/02-results-breakdown.png)
+
+### 3. Per-workload Top-3 model comparisons & share/email card
+![PruneTheBill Top-3 model comparison tables for Support Chatbot and Nightly Ticket Tagging](./docs/screenshots/03-top3-comparison.png)
+
+### 4. Anonymized public share page (`/r/[id]`)
+![PruneTheBill public shareable report page at /r/XmNwCCIFXPjV](./docs/screenshots/04-public-share-report.png)
 
 ---
 
@@ -46,7 +54,7 @@ Open `http://localhost:3000`. Even with **zero API keys set**, the manual worklo
 | `SUPABASE_SERVICE_ROLE_KEY` | For persistence | Server-only `service_role` / secret key. Never expose with `NEXT_PUBLIC_`. |
 | `RESEND_API_KEY` | For email delivery | Resend API key (`re_...`). If unset, reports still save cleanly with `emailStatus: "skipped_unconfigured"`. |
 | `RESEND_FROM_EMAIL` | For email delivery | Sender address (`PruneTheBill <onboarding@resend.dev>` for testing, or verified domain). |
-| `NEXT_PUBLIC_APP_URL` | Recommended | Public base URL (`https://your-app.vercel.app`) for canonical OG/Twitter card links. |
+| `NEXT_PUBLIC_APP_URL` | Recommended | Public base URL (`https://prune-the-bill.vercel.app`) for canonical OG/Twitter card links. |
 
 ### 3. Deploy to Vercel
 1. Go to `https://vercel.com/new` and import `KarthikNambiar135/PruneTheBill`.
