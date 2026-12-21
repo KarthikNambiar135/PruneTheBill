@@ -29,5 +29,6 @@ Chronological engineering log mapped directly to commits on `main` (`2026-12-16`
 - `ba61dfc` — Captured and embedded 4 live screenshots in `README.md`; synced `PRICING_SOURCES.md` (`mistral-large-3-25-12`, 33/33 models), `PROMPTS.md`, `RETRO.md` (`27` tests), and Day 5 build log.
 - `28b6864` — Marked omitted demo video and customer interviews honestly and removed draft review banner from `RETRO.md`.
 
-## 2026-12-21 — Final Checklist & Submission
-- Added `DEVLOG.md` to satisfy the submission checklist alongside `BUILD_LOG.md`, appended the Day 6 entry to `BUILD_LOG.md`, and ran the final root-file and submission check.
+## 2026-12-21 — Final Checklist, Demo Video & Submission
+- `54a070a` — Added `DEVLOG.md` to satisfy the submission checklist alongside `BUILD_LOG.md` and appended the Day 6 entry to `BUILD_LOG.md`.
+- Added the live walkthrough demo video link to `README.md`, updated Day 6 notes, and ran the final root-file and distinct-commit-days check.

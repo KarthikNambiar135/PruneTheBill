@@ -36,8 +36,8 @@
 **Tomorrow:** Buffer day (Dec 21) — add the Day 6 entry, double-check CI green and the live URL, and submit the form.
 
 ## Day 6 — 2026-12-21
-**Hours worked:** 0.5
-**Shipped today:** Added `DEVLOG.md` to match the submission checklist, verified all 14 required root markdown files plus `.github/workflows/ci.yml`, confirmed live URL and CI checks, and wrapped up final submission.
+**Hours worked:** 0.75
+**Shipped today:** Added `DEVLOG.md` to match the submission checklist, recorded a live walkthrough demo video and added its link to `README.md`, verified all 14 required root markdown files plus `.github/workflows/ci.yml`, confirmed live URL and CI checks, and wrapped up final submission.
 **Learned:** Double-checking the submission form checklist separately from the PDF caught `DEVLOG.md` before hitting submit.
 **Stuck on:** None.
 **Tomorrow:** Done — awaiting review.
